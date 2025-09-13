@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
-import { AssistantPanel } from './components/AssistantPanel';
+import VapiWidget from './components/VapiWidget';
 import { Transcript } from './components/Transcript';
 import { Controls } from './components/Controls';
 import { SettingsModal } from './components/SettingsModal';
@@ -26,6 +26,28 @@ function AppContent() {
     audioDeviceId: '',
     userNotes: '',
   });
+
+  // Get Vapi credentials from environment variables
+  const vapiApiKey = import.meta.env.VITE_VAPI_API_KEY;
+  const vapiAssistantId = import.meta.env.VITE_VAPI_ASSISTANT_ID;
+
+  // Check for missing environment variables
+  useEffect(() => {
+    if (!vapiApiKey) {
+      notifications.error(
+        'Configuration Error',
+        'VITE_VAPI_API_KEY is missing. Please add it to your .env file.',
+        { duration: 0 }
+      );
+    }
+    if (!vapiAssistantId) {
+      notifications.error(
+        'Configuration Error', 
+        'VITE_VAPI_ASSISTANT_ID is missing. Please add it to your .env file.',
+        { duration: 0 }
+      );
+    }
+  }, [vapiApiKey, vapiAssistantId, notifications]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -199,7 +221,24 @@ function AppContent() {
       <Header onSettingsOpen={() => setIsSettingsOpen(true)} />
       
       <main className="flex flex-1 flex-col">
-        <AssistantPanel isRunning={running} />
+        {vapiApiKey && vapiAssistantId ? (
+          <VapiWidget 
+            apiKey={vapiApiKey}
+            assistantId={vapiAssistantId}
+            isRunning={running} 
+          />
+        ) : (
+          <div className="flex items-center justify-center p-8">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                Configuration Required
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400">
+                Please add your Vapi credentials to the .env file to use the voice assistant.
+              </p>
+            </div>
+          </div>
+        )}
         <Transcript 
           messages={messages}
           onRetry={handleRetry}
