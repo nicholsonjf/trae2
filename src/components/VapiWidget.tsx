@@ -75,10 +75,11 @@ const VapiWidget: React.FC<VapiWidgetProps> = ({
 
   return (
     <div style={{
-      position: 'fixed',
-      bottom: '24px',
-      right: '24px',
-      zIndex: 1000,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      minHeight: '100vh',
+      width: '100%',
       fontFamily: 'Arial, sans-serif'
     }}>
       {!isConnected ? (
